@@ -121,3 +121,36 @@ export interface InventoryMovement {
   variant?: { id: string; sku: string; colorName: string | null } | null;
   product?: { id: string; name: string; sku: string } | null;
 }
+
+// ---- Public storefront types ----
+export interface PublicCategory {
+  id: string; name: string; slug: string; description: string | null;
+  imageUrl: string | null; parentId: string | null; sortOrder: number; isActive: boolean;
+  children?: PublicCategory[];
+  _count?: { products: number };
+  parent?: { id: string; name: string; slug: string } | null;
+}
+
+export interface PublicVariant {
+  id: string; sku: string; colorId: string | null; colorName: string | null;
+  price: string; regularPrice: string | null; offerPrice: string | null;
+  stock: string;
+  color?: { id: string; name: string; hexCode: string | null } | null;
+}
+
+export interface StoreProduct {
+  id: string; name: string; slug: string; description: string | null;
+  material: string | null; fabricWidth: string | null; gsm: number | null;
+  washCare: string | null; sellingUnit: 'METRE' | 'PIECE';
+  minQty: string; qtyIncrement: string; sku: string;
+  regularPrice: string; offerPrice: string | null; stock: string;
+  isActive: boolean; featured: boolean; createdAt: string;
+  price: number; // computed effective price
+  category?: { id: string; name: string; slug: string; parentId?: string | null; description?: string | null };
+  images?: ProductImage[];
+  variants?: PublicVariant[];
+}
+
+export interface ShopSettings {
+  settings: Record<string, string>;
+}

@@ -11,6 +11,9 @@ import { authRouter } from './routes/auth';
 import { adminAuthRouter } from './routes/adminAuth';
 import { usersRouter } from './routes/users';
 import { adminRouter } from './routes/admin';
+import { storeRouter } from './routes/store';
+import { wishlistRouter } from './routes/wishlist';
+import { seoRouter } from './routes/seo';
 import path from 'path';
 
 export function createApp() {
@@ -35,6 +38,9 @@ export function createApp() {
   app.use('/api/admin/auth', adminAuthRouter);
   app.use('/api/users', usersRouter);
   app.use('/api/admin', adminRouter);
+  app.use('/api', storeRouter);
+  app.use('/api/wishlist', wishlistRouter);
+  app.use('/', seoRouter);
 
   // Serve uploaded product images.
   app.use('/uploads', express.static(path.resolve(env.UPLOAD_DIR), {

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { User, Heart, ShoppingBag, Menu, X } from 'lucide-react';
+import { User, Heart, ShoppingBag, Menu, X, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { api } from '../api/client';
 import { Logo } from './Logo';
 
 const navLinks = [
@@ -15,8 +16,19 @@ const navLinks = [
 export function Header() {
   const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const navigate = useNavigate();
   const location = useLocation();
   useEffect(() => setOpen(false), [location.pathname]);
+
+  function submitSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const q = query.trim();
+    if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+    setSearchOpen(false);
+    setQuery('');
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-ivory-200/70 bg-ivory-50/90 backdrop-blur">
@@ -42,6 +54,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <button onClick={() => setSearchOpen(!searchOpen)} className="rounded-full p-2 hover:bg-navy-800/5" aria-label="Search"><Search size={20} /></button>
           <Link to="/wishlist" className="rounded-full p-2 hover:bg-navy-800/5" aria-label="Wishlist"><Heart size={20} /></Link>
           <Link to="/cart" className="rounded-full p-2 hover:bg-navy-800/5" aria-label="Cart"><ShoppingBag size={20} /></Link>
           {!loading && (
@@ -55,6 +68,16 @@ export function Header() {
           )}
         </div>
       </div>
+
+      {searchOpen && (
+        <form onSubmit={submitSearch} className="border-t border-ivory-200 bg-ivory-50 px-6 py-3">
+          <input
+            autoFocus value={query} onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search fabrics, materials, SKUs…"
+            className="w-full rounded-sm border border-ivory-200 bg-white px-4 py-3 text-sm outline-none focus:border-gold-500"
+          />
+        </form>
+      )}
 
       {open && (
         <motion.nav
@@ -74,9 +97,19 @@ export function Header() {
 }
 
 export function Footer() {
+  const [settings, setSettings] = useState<Record<string, string>>({});
+  useEffect(() => {
+    api.get<{ settings: Record<string, string> }>('/api/settings/public')
+      .then((d) => setSettings(d.settings)).catch(() => {});
+  }, []);
+  const phone = settings['shop.phone'];
+  const email = settings['shop.email'];
+  const whatsapp = settings['shop.whatsapp'];
+  const address = settings['shop.address'];
+
   return (
     <footer className="bg-navy-950 text-ivory-50">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <Logo dark />
           <p className="mt-4 text-sm leading-relaxed text-ivory-50/60">
@@ -98,6 +131,22 @@ export function Footer() {
             <li><Link to="/register" className="hover:text-ivory-50">Register</Link></li>
             <li><Link to="/account" className="hover:text-ivory-50">My Account</Link></li>
             <li><Link to="/orders" className="hover:text-ivory-50">My Orders</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-gold-400">Visit Us</h4>
+          <ul className="space-y-2 text-sm text-ivory-50/70">
+            {address && <li className="whitespace-pre-line">{address}</li>}
+            {phone && <li><a href={`tel:${phone}`} className="hover:text-ivory-50">{phone}</a></li>}
+            {email && <li><a href={`mailto:${email}`} className="hover:text-ivory-50">{email}</a></li>}
+            {whatsapp && (
+              <li>
+                <a href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="text-emerald-300 hover:text-emerald-200">
+                  WhatsApp us
+                </a>
+              </li>
+            )}
+            {!phone && !email && !address && <li className="text-ivory-50/40">Hyderabad, Telangana, India</li>}
           </ul>
         </div>
         <div>

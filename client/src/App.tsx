@@ -9,6 +9,12 @@ import ForgotPassword from './pages/ForgotPassword';
 import MyAccount from './pages/MyAccount';
 import AdminLogin from './pages/AdminLogin';
 import ComingSoon from './pages/ComingSoon';
+import Shop from './pages/Shop';
+import CategoriesIndexPage from './pages/CategoriesPage';
+import CategoryPage from './pages/CategoryPage';
+import StorefrontProductPage from './pages/ProductDetail';
+import SearchPage from './pages/SearchPage';
+import WishlistPage from './pages/Wishlist';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import { PrivacyPolicy, Terms, ShippingPolicy, ReturnsPolicy } from './pages/Policies';
@@ -58,12 +64,14 @@ export default function App() {
           {/* Public storefront */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<Home />} />
-            <Route path="/shop" element={<ComingSoon title="Shop" />} />
-            <Route path="/shop/:slug" element={<ComingSoon title="Product" />} />
-            <Route path="/categories" element={<ComingSoon title="Categories" />} />
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/product/:slug" element={<StorefrontProductPage />} />
+            <Route path="/categories" element={<CategoriesIndexPage />} />
+            <Route path="/category/:slug" element={<CategoryPage />} />
+            <Route path="/search" element={<SearchPage />} />
             <Route path="/cart" element={<ComingSoon title="Shopping Cart" />} />
             <Route path="/checkout" element={<ComingSoon title="Checkout" />} />
-            <Route path="/wishlist" element={<ComingSoon title="Wishlist" />} />
+            <Route path="/wishlist" element={<WishlistPage />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
