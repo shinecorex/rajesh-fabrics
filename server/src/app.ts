@@ -10,6 +10,8 @@ import { healthRouter } from './routes/health';
 import { authRouter } from './routes/auth';
 import { adminAuthRouter } from './routes/adminAuth';
 import { usersRouter } from './routes/users';
+import { adminRouter } from './routes/admin';
+import path from 'path';
 
 export function createApp() {
   const app = express();
@@ -32,6 +34,13 @@ export function createApp() {
   app.use('/api/auth', authRouter);
   app.use('/api/admin/auth', adminAuthRouter);
   app.use('/api/users', usersRouter);
+  app.use('/api/admin', adminRouter);
+
+  // Serve uploaded product images.
+  app.use('/uploads', express.static(path.resolve(env.UPLOAD_DIR), {
+    maxAge: '7d',
+    fallthrough: true,
+  }));
 
   // Admin area must never be indexed.
   app.use('/control-panel-secure', (_req, res, next) => {

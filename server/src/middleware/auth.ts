@@ -33,13 +33,18 @@ export async function attachUser(req: Request, _res: Response, next: NextFunctio
   if (token) {
     const payload = verifyToken(token);
     if (payload) {
-      // Confirm the account still exists and is active.
-      const user = await prisma.user.findUnique({
-        where: { id: payload.sub },
-        select: { isActive: true },
-      });
-      if (user?.isActive) {
-        req.user = { ...payload, isActive: true };
+      // Confirm the account still exists and is active. DB failures degrade
+      // to "unauthenticated" rather than crashing the request.
+      try {
+        const user = await prisma.user.findUnique({
+          where: { id: payload.sub },
+          select: { isActive: true },
+        });
+        if (user?.isActive) {
+          req.user = { ...payload, isActive: true };
+        }
+      } catch {
+        // leave req.user unset
       }
     }
   }

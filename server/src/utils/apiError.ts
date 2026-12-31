@@ -21,6 +21,13 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   if (err instanceof ApiError) {
     return res.status(err.statusCode).json({ error: err.message, code: err.code });
   }
+  // Multer errors (file too large, bad type, etc.)
+  if (typeof err === 'object' && err !== null && (err as { name?: string }).name === 'MulterError') {
+    return res.status(400).json({ error: (err as Error).message, code: 'UPLOAD_ERROR' });
+  }
+  if (err instanceof Error && err.message.startsWith('Only JPEG')) {
+    return res.status(400).json({ error: err.message, code: 'BAD_FILE_TYPE' });
+  }
   // Prisma unique constraint
   if (typeof err === 'object' && err !== null && (err as { code?: string }).code === 'P2002') {
     return res.status(409).json({ error: 'A record with this value already exists', code: 'DUPLICATE' });

@@ -8,11 +8,19 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import MyAccount from './pages/MyAccount';
 import AdminLogin from './pages/AdminLogin';
-import AdminDashboard from './pages/AdminDashboard';
 import ComingSoon from './pages/ComingSoon';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import { PrivacyPolicy, Terms, ShippingPolicy, ReturnsPolicy } from './pages/Policies';
+import AdminLayout from './components/admin/AdminLayout';
+import { ToastProvider } from './components/admin/ui';
+import AdminDashboard from './pages/admin/Dashboard';
+import ProductsPage from './pages/admin/Products';
+import ProductFormPage from './pages/admin/ProductForm';
+import ProductDetailPage from './pages/admin/ProductDetail';
+import CategoriesPage from './pages/admin/Categories';
+import ColoursPage from './pages/admin/Colours';
+import InventoryPage from './pages/admin/Inventory';
 import { useEffect } from 'react';
 
 function NoIndex() {
@@ -26,14 +34,14 @@ function NoIndex() {
   return null;
 }
 
-function AdminShell() {
+function AdminSection() {
   return (
-    <>
+    <ProtectedRoute admin>
       <NoIndex />
-      <ProtectedRoute admin>
-        <AdminDashboard />
-      </ProtectedRoute>
-    </>
+      <ToastProvider>
+        <AdminLayout />
+      </ToastProvider>
+    </ProtectedRoute>
   );
 }
 
@@ -71,9 +79,19 @@ export default function App() {
             <Route path="/addresses" element={<ProtectedRoute><ComingSoon title="Addresses" /></ProtectedRoute>} />
           </Route>
 
-          {/* Private admin — unlinked, noindex */}
+          {/* Private admin — unlinked, noindex, password + email OTP */}
           <Route path="/control-panel-secure" element={<AdminLogin />} />
-          <Route path="/control-panel-secure/dashboard" element={<AdminShell />} />
+          <Route path="/control-panel-secure" element={<AdminSection />}>
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="products" element={<ProductsPage />} />
+            <Route path="products/new" element={<ProductFormPage />} />
+            <Route path="products/:id" element={<ProductDetailPage />} />
+            <Route path="products/:id/edit" element={<ProductFormPage />} />
+            <Route path="categories" element={<CategoriesPage />} />
+            <Route path="colours" element={<ColoursPage />} />
+            <Route path="inventory" element={<InventoryPage />} />
+            <Route index element={<Navigate to="dashboard" replace />} />
+          </Route>
 
           <Route path="*" element={<NotFound />} />
         </Routes>

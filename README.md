@@ -95,7 +95,11 @@ See `server/.env.example`. All secrets live server-side only — nothing sensiti
 - **Phase 1 (this commit):** project scaffolding, full Prisma schema, customer auth
   (register + email OTP, password login, OTP login, forgot password), admin auth
   (password + OTP, OWNER/STAFF roles), health endpoint, tests.
-- Phases 2–8 (catalog, cart/checkout, payments, orders, admin modules, SEO,
+- **Phase 2:** admin dashboard with sidebar, product/category/colour/variant
+  CRUD, image uploads (Multer + Sharp → WebP), inventory overview with
+  transaction-safe stock adjustments and movement history, staff module
+  permissions, DB migration `20261231000000_init`.
+- Phases 3–8 (storefront catalog, cart/checkout, payments, orders, SEO,
   Hostinger deployment) are planned — see `DEPLOYMENT.md` and the project plan.
 
 ## Security notes
