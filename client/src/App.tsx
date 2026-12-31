@@ -1,5 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
+import CartPage from './pages/Cart';
+import CheckoutPage from './pages/Checkout';
+import OrderConfirmationPage from './pages/OrderConfirmation';
+import OrdersPage from './pages/Orders';
+import OrderDetailPage from './pages/OrderDetail';
+import AddressesPage from './pages/Addresses';
 import { PublicLayout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import Home from './pages/Home';
@@ -8,7 +15,6 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import MyAccount from './pages/MyAccount';
 import AdminLogin from './pages/AdminLogin';
-import ComingSoon from './pages/ComingSoon';
 import Shop from './pages/Shop';
 import CategoriesIndexPage from './pages/CategoriesPage';
 import CategoryPage from './pages/CategoryPage';
@@ -59,6 +65,7 @@ function NotFound() {
 export default function App() {
   return (
     <AuthProvider>
+      <CartProvider>
       <BrowserRouter>
         <Routes>
           {/* Public storefront */}
@@ -69,8 +76,12 @@ export default function App() {
             <Route path="/categories" element={<CategoriesIndexPage />} />
             <Route path="/category/:slug" element={<CategoryPage />} />
             <Route path="/search" element={<SearchPage />} />
-            <Route path="/cart" element={<ComingSoon title="Shopping Cart" />} />
-            <Route path="/checkout" element={<ComingSoon title="Checkout" />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+            <Route path="/order-confirmation/:orderNumber" element={<ProtectedRoute><OrderConfirmationPage /></ProtectedRoute>} />
+            <Route path="/orders" element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} />
+            <Route path="/orders/:id" element={<ProtectedRoute><OrderDetailPage /></ProtectedRoute>} />
+            <Route path="/addresses" element={<ProtectedRoute><AddressesPage /></ProtectedRoute>} />
             <Route path="/wishlist" element={<WishlistPage />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
@@ -82,9 +93,7 @@ export default function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/account" element={<ProtectedRoute><MyAccount /></ProtectedRoute>} />
-            <Route path="/orders" element={<ProtectedRoute><ComingSoon title="My Orders" /></ProtectedRoute>} />
-            <Route path="/orders/:id" element={<ProtectedRoute><ComingSoon title="Order Details" /></ProtectedRoute>} />
-            <Route path="/addresses" element={<ProtectedRoute><ComingSoon title="Addresses" /></ProtectedRoute>} />
+
           </Route>
 
           {/* Private admin — unlinked, noindex, password + email OTP */}
@@ -104,6 +113,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
+      </CartProvider>
     </AuthProvider>
   );
 }

@@ -6,6 +6,7 @@ import type { StoreProduct, PublicVariant } from '../api/client';
 import { ProductImage, WishlistButton, inr, productStock } from '../components/storefront';
 import { useSeo } from '../hooks/useSeo';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 
 function variantPrice(v: PublicVariant): number {
   return Number(v.offerPrice ?? v.price);
@@ -14,6 +15,8 @@ function variantPrice(v: PublicVariant): number {
 export default function ProductDetailPage() {
   const { slug } = useParams();
   const { user } = useAuth();
+  const { add: addToCart } = useCart();
+  const [added, setAdded] = useState(false);
   const [product, setProduct] = useState<StoreProduct | null>(null);
   const [error, setError] = useState('');
   const [activeImg, setActiveImg] = useState(0);
@@ -230,15 +233,25 @@ export default function ProductDetailPage() {
           )}
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <button disabled
-              title="Cart & checkout arrive in the next release"
-              className="flex-1 cursor-not-allowed rounded-sm bg-navy-800 px-8 py-4 text-sm font-medium uppercase tracking-widest text-ivory-50 opacity-50">
-              Add to Bag — soon
+            <button disabled={outOfStock || added}
+              onClick={() => {
+                if (!selected) return;
+                void addToCart({
+                  productId: product.id, variantId: selected.id, quantity: qty,
+                  snapshot: {
+                    name: product.name, slug: product.slug, imageUrl: images[0]?.url ?? null,
+                    colorName: selected.color?.name ?? selected.colorName ?? null, sku: selected.sku,
+                    sellingUnit: unit, minQty, qtyIncrement: increment,
+                    unitPrice: price, stock,
+                  },
+                }).then(() => { setAdded(true); setTimeout(() => setAdded(false), 2000); });
+              }}
+              className="flex-1 rounded-sm bg-navy-800 px-8 py-4 text-sm font-medium uppercase tracking-widest text-ivory-50 transition-colors hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50">
+              {outOfStock ? 'Out of Stock' : added ? 'Added to Bag ✓' : `Add to Bag — ${inr(price * qty)}${unit === 'METRE' ? ' / m' : ''}`}
             </button>
             <WishlistButton productId={product.id} initial={wishlistActive}
               className="!p-4" />
           </div>
-          <p className="mt-2 text-xs text-charcoal-700/40">Bag & checkout are launching shortly — wishlist works today.</p>
 
           {/* Specs */}
           <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-ivory-200 pt-8 text-sm sm:grid-cols-3">

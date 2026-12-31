@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { motion } from 'framer-motion';
 import { User, Heart, ShoppingBag, Menu, X, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 import { api } from '../api/client';
 import { Logo } from './Logo';
 
@@ -15,6 +16,7 @@ const navLinks = [
 
 export function Header() {
   const { user, loading } = useAuth();
+  const { count: cartCount } = useCart();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -56,7 +58,10 @@ export function Header() {
         <div className="flex items-center gap-1 sm:gap-2">
           <button onClick={() => setSearchOpen(!searchOpen)} className="rounded-full p-2 hover:bg-navy-800/5" aria-label="Search"><Search size={20} /></button>
           <Link to="/wishlist" className="rounded-full p-2 hover:bg-navy-800/5" aria-label="Wishlist"><Heart size={20} /></Link>
-          <Link to="/cart" className="rounded-full p-2 hover:bg-navy-800/5" aria-label="Cart"><ShoppingBag size={20} /></Link>
+          <Link to="/cart" className="relative rounded-full p-2 hover:bg-navy-800/5" aria-label="Cart">
+            <ShoppingBag size={20} />
+            {cartCount > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-gold-500 px-1 text-[10px] font-bold text-white">{cartCount > 99 ? '99+' : cartCount}</span>}
+          </Link>
           {!loading && (
             user ? (
               <Link to="/account" className="ml-1 flex items-center gap-2 rounded-full border border-navy-800/20 px-3 py-1.5 text-sm hover:bg-navy-800 hover:text-ivory-50">

@@ -14,6 +14,9 @@ import { adminRouter } from './routes/admin';
 import { storeRouter } from './routes/store';
 import { wishlistRouter } from './routes/wishlist';
 import { seoRouter } from './routes/seo';
+import { cartRouter } from './routes/cart';
+import { addressesRouter } from './routes/addresses';
+import { ordersRouter } from './routes/orders';
 import path from 'path';
 
 export function createApp() {
@@ -40,6 +43,9 @@ export function createApp() {
   app.use('/api/admin', adminRouter);
   app.use('/api', storeRouter);
   app.use('/api/wishlist', wishlistRouter);
+  app.use('/api/cart', cartRouter);
+  app.use('/api/addresses', addressesRouter);
+  app.use('/api/orders', ordersRouter);
   app.use('/', seoRouter);
 
   // Serve uploaded product images.

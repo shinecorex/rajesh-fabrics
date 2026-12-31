@@ -264,6 +264,8 @@ model Coupon {
   startsAt        DateTime?
   expiresAt       DateTime?
   isActive        Boolean   @default(true)
+  productIds      Json? // optional whitelist of product ids
+  categoryIds     Json? // optional whitelist of category ids
   createdAt       DateTime  @default(now())
 
   orders Order[]
@@ -285,6 +287,7 @@ model Order {
   couponId          String?
   couponCode        String?
   notes             String?       @db.Text
+  idempotencyKey    String?       @unique // prevents duplicate order submission
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
